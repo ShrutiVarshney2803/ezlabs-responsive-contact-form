@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EZ Labs Assignment</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *{box-sizing:border-box;font-family:Inter,Arial,sans-serif;}
+    body{margin:0;padding:0;background:#f8fafc;color:#111;display:flex;justify-content:center;align-items:center;min-height:100vh;}
+    .container{max-width:1000px;width:100%;background:#fff;display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:40px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,0.1);}
+    h1{font-size:2rem;margin-bottom:10px;}
+    h1 span{color:#2563eb;}
+    p{color:#444;line-height:1.6;}
+    .card{background:#f9fafb;border-radius:12px;padding:20px;}
+    .form-group{display:flex;flex-direction:column;margin-bottom:12px;}
+    label{font-weight:600;margin-bottom:4px;}
+    input,textarea{padding:10px;border:1px solid #ccc;border-radius:8px;font-size:1rem;width:100%;}
+    input:focus,textarea:focus{border-color:#2563eb;outline:none;}
+    button{padding:10px 16px;border:none;border-radius:8px;cursor:pointer;font-weight:600;}
+    .primary{background:#2563eb;color:#fff;}
+    .secondary{background:#e5e7eb;color:#111;}
+    .btn-row{display:flex;gap:10px;}
+    .error{color:#ef4444;font-size:0.9rem;margin-top:4px;}
+    .success{color:#16a34a;font-weight:600;margin-bottom:10px;}
+    .small-note{font-size:0.9rem;color:#666;}
+    @media(max-width:800px){.container{grid-template-columns:1fr;padding:20px;}}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function App(){
+      const [form,setForm]=useState({name:'',email:'',phone:'',message:''});
+      const [errors,setErrors]=useState({});
+      const [success,setSuccess]=useState(false);
+      const [loading,setLoading]=useState(false);
+
+      // ✅ Improved validation
+      const validate=()=>{
+        const f=form, e={};
+        if(!f.name.trim()) e.name='Name required';
+        if(!f.email.trim()) e.email='Email required';
+        else if(!/^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(f.email)) e.email='Invalid email';
+        if(!f.phone.trim()) e.phone='Phone required';
+        else if(!/^\+?\d{7,15}$/.test(f.phone.replace(/\s|-/g,''))) e.phone='Invalid phone number';
+        if(!f.message.trim()) e.message='Message required';
+        setErrors(e);
+        return Object.keys(e).length===0;
+      };
+
+      const handleSubmit=async(ev)=>{
+        ev.preventDefault();
+        setSuccess(false);
+        if(!validate()) return;
+        setLoading(true);
+        try{
+          const res=await fetch('https://vernanbackend.ezlab.in/api/contact-us/',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(form)
+          });
+          if(res.ok){
+            setSuccess(true);
+            setForm({name:'',email:'',phone:'',message:''});
+            setErrors({});
+          } else setErrors({api:'Failed to submit form. Please try again.'});
+        }catch(err){
+          setErrors({api:'Network error. Please try again.'});
+        }
+        setLoading(false);
+      };
+
+      const handleChange=(e)=>{
+        setForm({...form,[e.target.name]:e.target.value});
+      };
+
+      return(
+        <div className="container">
+          <main>
+            <h1>Build sleek interfaces — <span>fast and responsive</span></h1>
+            <p>Recreate the home page design and integrate the contact form API with validation and clean UI.</p>
+
+            <div className="card" style={{marginTop:20}}>
+              <h3>About the assignment</h3>
+              <p>This demo includes interaction, responsive design and API integration. Form prevents empty submissions and validates email & phone.</p>
+              <ul>
+                <li><b>Responsive:</b> Mobile to Desktop</li>
+                <li><b>Validation:</b> Email & Phone checks</li>
+              </ul>
+              <h4>How to improve (optional)</h4>
+              <ul>
+                <li>Use animations for micro-interactions</li>
+                <li>Reset submissions for clarity</li>
+                <li>Use Tailwind/SCSS for refined styling</li>
+              </ul>
+            </div>
+          </main>
+
+          <aside className="card">
+            <div style={{marginBottom:8}}>
+              <div style={{fontWeight:700,fontSize:'1.1rem'}}>Contact Us</div>
+              <div className="small-note">We typically reply within 48 hours</div>
+            </div>
+
+            {success && <div className="success">✅ Form Submitted Successfully!</div>}
+            {errors.api && <div className="error" style={{
+              marginBottom:10,
+              background:'rgba(239,68,68,0.1)',
+              padding:'8px 10px',
+              borderRadius:'10px',
+              border:'1px solid rgba(239,68,68,0.3)',
+              textAlign:'center'
+            }}>❌ {errors.api}</div>}
+
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="form-group">
+                <label>Name</label>
+                <input name="name" value={form.name} onChange={handleChange} placeholder="Your name"/>
+                {errors.name && <div className="error">{errors.name}</div>}
+              </div>
+
+              <div className="form-group">
+                <label>Email</label>
+                <input name="email" value={form.email} onChange={handleChange} placeholder="you@example.com"/>
+                {errors.email && <div className="error">{errors.email}</div>}
+              </div>
+
+              <div className="form-group">
+                <label>Phone</label>
+                <input name="phone" value={form.phone} onChange={handleChange} placeholder="Enter phone number"/>
+                {errors.phone && <div className="error">{errors.phone}</div>}
+              </div>
+
+              <div className="form-group">
+                <label>Message</label>
+                <textarea name="message" rows="3" value={form.message} onChange={handleChange} placeholder="Write your message..."/>
+                {errors.message && <div className="error">{errors.message}</div>}
+              </div>
+
+              <div className="btn-row">
+                <button type="button" className="secondary" onClick={()=>setForm({name:'',email:'',phone:'',message:''})}>Reset</button>
+                <button type="submit" className="primary" disabled={loading}>
+                  {loading ? 'Sending...' : 'Send Message'}
+                </button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>
