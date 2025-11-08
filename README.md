@@ -1,0 +1,1 @@
+A responsive single-page React web app built for the EZ Labs assignment. It recreates the Figma home page design and integrates a contact form with API submission and front-end validation. The app ensures a clean, user-friendly, and fully responsive interface across all devices, showcasing skills in React, API handling, and modern UI design.
